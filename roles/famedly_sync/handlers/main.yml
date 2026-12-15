@@ -1,8 +1,0 @@
----
-- name: Restart famedly-sync.timer
-  listen: "restart famedly-sync.timer"
-  become: true
-  ansible.builtin.systemd:
-    daemon_reload: true
-    name: famedly-sync.timer
-    state: restarted
