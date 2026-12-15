@@ -1,5 +1,5 @@
 ---
-namespace: "famedly"
+namespace: "entropia"
 name: "base"
 version: "0.2.0"
 readme: "README.md"
@@ -16,5 +16,5 @@ dependencies:
   "sivel.toiletwater": ">=0.0.15"
 license: ["AGPL-3.0-only"]
 build_ignore: ["*.tar.gz"]
-repository: "https://github.com/famedly/ansible-collection-base"
-issues: "https://github.com/famedly/ansible-collection-base/issues"
+repository: "https://github.com/entropia/ansible-collection-base"
+issues: "https://github.com/entropia/ansible-collection-base/issues"

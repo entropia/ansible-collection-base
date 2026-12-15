@@ -1,4 +1,4 @@
-# `famedly.base.dropbear_luks_unlock` ansible role
+# `entropia.base.dropbear_luks_unlock` ansible role
 
 ## Usage
 

@@ -7,10 +7,10 @@ import pytest
 import yaml
 from _pytest.monkeypatch import MonkeyPatch
 
-from ansible_collections.famedly.base.plugins.modules import gpg_secretstore
-from ansible_collections.famedly.base.tests.unit.mock_filelock import MockFileLock
-from ansible_collections.famedly.base.tests.unit.mock_secretstore import MockSecretStore
-from ansible_collections.famedly.base.tests.unit.utils import (
+from ansible_collections.entropia.base.plugins.modules import gpg_secretstore
+from ansible_collections.entropia.base.tests.unit.mock_filelock import MockFileLock
+from ansible_collections.entropia.base.tests.unit.mock_secretstore import MockSecretStore
+from ansible_collections.entropia.base.tests.unit.utils import (
     AnsibleExitJson,
     AnsibleFailJson,
     set_module_args,

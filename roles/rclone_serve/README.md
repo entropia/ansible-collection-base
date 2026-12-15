@@ -1,4 +1,4 @@
-# `famedly.base.rclone_serve` ansible role deploying rclone in a docker container
+# `entropia.base.rclone_serve` ansible role deploying rclone in a docker container
 
 This role is intended to have rclone with the `serve` command permanently deployed inside a docker container to
 translate from the supported protocols (eg. restic) to the supported backend storages (eg. Scaleway S3).

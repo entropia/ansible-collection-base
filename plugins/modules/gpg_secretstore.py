@@ -268,7 +268,7 @@ import hashlib
 from pathlib import Path
 
 from ansible.module_utils.basic import AnsibleModule, missing_required_lib
-from ansible_collections.famedly.base.plugins.module_utils.gpg_utils import (
+from ansible_collections.entropia.base.plugins.module_utils.gpg_utils import (
     SecretStore,
     RecipientsMismatchError,
     GPGException,

@@ -1,6 +1,6 @@
-# `famedly.base.postgresql_client_access` ansible role for configuring users, databases and pg_hba entries of an PostgreSQL instance
+# `entropia.base.postgresql_client_access` ansible role for configuring users, databases and pg_hba entries of an PostgreSQL instance
 This convenience role creates and updates users, databases and pg_hba entries.
-It's designed to work with PostgreSQL servers running inside a docker container deployed by [famedly.base.postgresql](https://github.com/famedly/ansible-collection-base/tree/main/roles/postgresql).
+It's designed to work with PostgreSQL servers running inside a docker container deployed by [entropia.base.postgresql](https://github.com/entropia/ansible-collection-base/tree/main/roles/postgresql).
 
 ## Requirements
 - psycopg2
@@ -64,7 +64,7 @@ Docker needs to be installed and configured.
   hosts: [ all ]
   become: true
   roles:
-    - famedly.base.postgresql_client_access
+    - entropia.base.postgresql_client_access
   vars:
     postgresql_client_access_users:
       - name: user1

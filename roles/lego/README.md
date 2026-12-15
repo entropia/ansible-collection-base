@@ -120,7 +120,7 @@ lego_acme_account:
 This role assumes the `cryptography` python package is present on the system. It can be installed in different ways:
 
 - set `lego_install_dependencies: true` which will attempt to install the `python3-cryptography` package on debian
-- use the `famedly.base.pip` role:
+- use the `entropia.base.pip` role:
 ```yaml
 ---
 
@@ -128,11 +128,11 @@ This role assumes the `cryptography` python package is present on the system. It
   hosts: [ lego ]
   become: yes
   roles:
-    - role: famedly.base.pip
+    - role: entropia.base.pip
       vars:
         pip_packages:
           - name: cryptography
-    - role: famedly.base.lego
+    - role: entropia.base.lego
       vars:
         lego_challenge:
           type: http

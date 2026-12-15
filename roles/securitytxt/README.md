@@ -1,4 +1,4 @@
-# `famedly.base.securitytxt`
+# `entropia.base.securitytxt`
 
 Template a security.txt file (see [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) and serves it using nginx.
 

@@ -1,4 +1,4 @@
-# `famedly.base.shell_tweaks` ansible role
+# `entropia.base.shell_tweaks` ansible role
 
 This ansible role contains various tweaks to make the remote shell more usable.
 

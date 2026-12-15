@@ -1,4 +1,4 @@
-# `famedly.base.postgresql` ansible role for deploying PostgreSQL inside a docker container
+# `entropia.base.postgresql` ansible role for deploying PostgreSQL inside a docker container
 This role supports both PostgreSQL listening on a
 - UNIX socket on the host (mountable into other containers)
 - a TCP socket on a configurable port on the host
@@ -50,7 +50,7 @@ Docker needs to be installed and configured.
   hosts: [ all ]
   become: true
   roles:
-    - famedly.base.postgresql
+    - entropia.base.postgresql
   vars:
     postgresql_host_port: "2345"
     postgresql_superuser_password: "{{ vault_postgresql_superuser_password }}"

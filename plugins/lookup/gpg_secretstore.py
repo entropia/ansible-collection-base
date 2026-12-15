@@ -42,25 +42,25 @@ EXAMPLES = r"""
   debug:
     var: mypassword
   vars:
-    mypassword: "{{ lookup('famedly.base.gpg_secretstore', 'example')}}"
+    mypassword: "{{ lookup('entropia.base.gpg_secretstore', 'example')}}"
 
 - name: lookup password and parse yaml
   debug:
     var: mypassword
   vars:
-    mypassword: "{{ lookup('famedly.base.gpg_secretstore', 'example/yaml', data_type='yaml')}}"
+    mypassword: "{{ lookup('entropia.base.gpg_secretstore', 'example/yaml', data_type='yaml')}}"
 
 - name: lookup password from non-default password-store location
   debug:
     var: mypassword
   vars:
-    mypassword: "{{ lookup('famedly.base.gpg_secretstore', 'example/temporary', password_store_path='/tmp/temporary-store')}}"
+    mypassword: "{{ lookup('entropia.base.gpg_secretstore', 'example/temporary', password_store_path='/tmp/temporary-store')}}"
 
 - name: lookup password without checking recipients
   debug:
     var: mypassword
   vars:
-    mypassword: "{{ lookup('famedly.base.gpg_secretstore', 'example', check_recipients=False)}}"
+    mypassword: "{{ lookup('entropia.base.gpg_secretstore', 'example', check_recipients=False)}}"
 """
 
 RETURN = r"""
@@ -73,7 +73,7 @@ from ansible.plugins.lookup import LookupBase
 from ansible.module_utils.six import raise_from
 from ansible.module_utils.basic import missing_required_lib
 from ansible.errors import AnsibleError
-from ansible_collections.famedly.base.plugins.module_utils.gpg_utils import (
+from ansible_collections.entropia.base.plugins.module_utils.gpg_utils import (
     SecretStore,
     check_secretstore_import_errors,
 )

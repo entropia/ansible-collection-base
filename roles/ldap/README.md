@@ -1,4 +1,4 @@
-# `famedly.base.ldap` ansible role for openLDAP
+# `entropia.base.ldap` ansible role for openLDAP
 
 ## Description
 

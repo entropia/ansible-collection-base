@@ -1,6 +1,4 @@
-# `famedly.base` ansible collection
-
-![Matrix](https://img.shields.io/matrix/ansible-famedly:matrix.org)
+# `entropia.base` ansible collection
 
 ## Scope
 

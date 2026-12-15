@@ -1,4 +1,4 @@
-# `famedly.base.restic` ansible role
+# `entropia.base.restic` ansible role
 
 Ansible role to download restic and install a systemd
 service and timer to automatically create backups on

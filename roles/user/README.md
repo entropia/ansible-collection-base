@@ -1,4 +1,4 @@
-# `famedly.base.user` ansible role
+# `entropia.base.user` ansible role
 
 This ansible role can be used to provision access to a server via SSH by
 creating and configuring users and their SSH keys and sudo privileges.

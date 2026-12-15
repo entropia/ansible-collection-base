@@ -1,6 +1,6 @@
 from typing import List, Dict, Union
 
-from ansible_collections.famedly.base.plugins.module_utils import gpg_utils
+from ansible_collections.entropia.base.plugins.module_utils import gpg_utils
 
 
 class MockSecretStore:
