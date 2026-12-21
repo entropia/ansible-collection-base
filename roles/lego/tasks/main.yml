@@ -178,14 +178,15 @@
       notify: ["Run lego"]
       tags: ["deploy", "deploy-lego"]
 
-    - name: "Compare pubkey type, notify handler if it differs"
+    - name: "Compare key type, notify handler if it differs"
       ansible.builtin.set_fact:
-        lego_certificate_pubkey_type_differs: "{{ lego_certificate_info.public_key_type != lego_certificate_wanted_keytype }}"
-      vars:
-        lego_certificate_wanted_keytype: >-2
+        lego_certificate_pubkey_type_differs: >-2
           {{
-            "ECC" if "ec" in lego_configuration_merged.command_parameters.global["key-type"]
-            else "RSA" if "rsa" in lego_configuration_merged.command_parameters.global["key-type"]
+            (
+              'ec' ~ lego_certificate_info.public_key_data.exponent_size
+              if lego_certificate_info.public_key_type == 'ECC'
+              else 'rsa' ~ lego_certificate_info.public_key_data.size
+            ) != lego_configuration_merged.command_parameters.global["key-type"]
           }}
       changed_when: "lego_certificate_pubkey_type_differs"
       notify: ["Run lego"]

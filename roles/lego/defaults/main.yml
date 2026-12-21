@@ -78,7 +78,8 @@ lego_acme_account_defaults:
       contact:
         - "mailto:{{ lego_certificate.email }}"
 
-lego_certificate_renewal_days: 30
+lego_certificate_renewal_days: ~
+lego_certificate_profile: ~
 lego_configuration_default_key_type: "ec256"
 
 lego_configuration_defaults:
@@ -89,9 +90,17 @@ lego_configuration_defaults:
       email: "{{ lego_certificate.email }}"
       path: "{{ lego_base_path }}"
       key-type: "{{ lego_configuration_default_key_type }}"
-    run: {}
-    renew:
-      days: "{{ lego_certificate_renewal_days }}"
+    run: >-2
+      {{ {'profile': lego_certificate_profile} if lego_certificate_profile else {} }}
+    renew: >-2
+      {{
+        ({'profile': lego_certificate_profile} if lego_certificate_profile else {})
+        | combine(
+          {'days': lego_certificate_renewal_days}
+          if lego_certificate_renewal_days
+          else {'dynamic': none}
+        )
+      }}
   environment: {}
 
 lego_install_dependencies: false

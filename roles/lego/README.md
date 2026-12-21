@@ -92,7 +92,7 @@ This role differentiates between 2 tasks:
 - Playbook
   Is executed during the ansible run (only executed when the configuration changes or the initial installation ). It uses the `lego` command `run`: An acme-account is created and a certificate is requested.
 - Systemd
-  Is executed periodically by systemd, using the `renew` command: The validity of the certificate is checked, if it will expire soon (less than 30 days) a new certificate is requested.
+  Is executed periodically by systemd, using the `renew` command: The validity of the certificate is checked, if it will expire soon a new certificate is requested. By default lego decides that from the certificate's lifetime (`--dynamic`); set `lego_certificate_renewal_days` to renew a fixed number of days before expiry instead. Set `lego_certificate_profile` to request an ACME profile, like Let's Encrypt's `shortlived`.
 
 ### Hooks
 You can request lego to run hooks after certain events. You can add those using `lego_configuration`. More info on hooks can be found here: [https://go-acme.github.io/lego/usage/cli/examples/#to-renew-the-certificate-and-hook](https://go-acme.github.io/lego/usage/cli/examples/) 
