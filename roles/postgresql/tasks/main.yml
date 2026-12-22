@@ -108,11 +108,13 @@
     group: "{{ postgresql_user_res.group }}"
   tags: ["prepare", "prepare-postgresql"]
 
+# Healthchecks in images run as the container user, which owns the data anyway.
 - name: "Insert pg_ident.conf root_postgres user map"
   ansible.builtin.lineinfile:
     path: "{{ postgresql_config_path }}/pg_ident.conf"
     insertafter: "# Ansible managed"
-    line: "root_postgres\troot\tpostgres"  # noqa no-tabs
+    line: "root_postgres\t{{ item }}\tpostgres"  # noqa no-tabs
+  loop: ["root", "{{ postgresql_user }}"]
   tags: ["prepare", "prepare-postgresql"]
 
 - name: "Ensure PostgreSQL container is started"
