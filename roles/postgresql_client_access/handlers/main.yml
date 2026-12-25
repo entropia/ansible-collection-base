@@ -4,4 +4,6 @@
     name: "postgresql"
     state: "started"
     restart: true
+    comparisons:
+      "*": ignore
   listen: "postgresql_container_restart"
