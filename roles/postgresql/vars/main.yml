@@ -20,6 +20,12 @@ postgresql_connection:
 postgresql_container_data_dir: "/var/lib/postgresql/data"
 postgresql_container_socket_dir: "/var/run/postgresql"
 
+# 18+ images default PGDATA to a versioned path outside our mount.
+postgresql_container_env_base:
+  PGDATA: "{{ postgresql_container_data_dir }}"
+postgresql_container_env_complete: >-
+  {{ postgresql_container_env_base | combine(postgresql_container_env) }}
+
 postgresql_container_volumes_base:
   - "{{ postgresql_data_path }}:{{ postgresql_container_data_dir }}:z"
   - "{{ postgresql_config_path }}/pg_hba.conf:{{ postgresql_container_data_dir }}/pg_hba.conf:ro"

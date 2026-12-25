@@ -126,7 +126,7 @@
     labels: "{{ postgresql_container_labels_complete }}"
     networks: "{{ postgresql_container_networks }}"
     etc_hosts: "{{ postgresql_container_etc_hosts }}"
-    env: "{{ postgresql_container_env }}"
+    env: "{{ postgresql_container_env_complete }}"
     ulimits: "{{ postgresql_container_ulimits }}"
     memory_reservation: "{{ postgresql_container_memory_reservation }}"
     memory: "{{ postgresql_container_memory }}"

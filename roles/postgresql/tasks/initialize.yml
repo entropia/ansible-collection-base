@@ -45,8 +45,11 @@
     etc_hosts: "{{ postgresql_container_etc_hosts }}"
     user: "{{ postgresql_user_res.uid }}:{{ postgresql_user_res.group }}"
     state: "started"
-    env:
-      POSTGRES_PASSWORD: "{{ postgresql_superuser_password }}"
+    env: >-
+      {{
+        postgresql_container_env_base
+        | combine({"POSTGRES_PASSWORD": postgresql_superuser_password})
+      }}
   register: "postgresql_container"
   tags: ["deploy", "deploy-postgresql"]
 
