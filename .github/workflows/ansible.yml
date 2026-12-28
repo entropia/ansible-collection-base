@@ -24,10 +24,8 @@ jobs:
           path: ansible_collections/entropia/base
           submodules: true
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - name: Install collections
-        run: uvx --python 3.12 --from 'ansible-core==2.20.*' ansible-galaxy collection install -p ${{ github.workspace }} ansible.posix community.crypto community.docker community.general community.postgresql sivel.toiletwater
       - name: Run ansible-lint
-        run: uvx --python 3.12 --with 'ansible-core==2.20.*' ansible-lint --offline roles playbooks
+        run: uv run --locked ansible-lint --offline roles playbooks
 
   units:
     runs-on: ubuntu-latest
@@ -37,6 +35,6 @@ jobs:
           path: ansible_collections/entropia/base
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Run unit tests
-        run: uvx --python 3.12 --with 'ansible-core==2.20.*' --with filelock --with python-gnupg --with pyyaml pytest tests/unit
+        run: uv run --locked pytest tests/unit
         env:
           PYTHONPATH: ${{ github.workspace }}

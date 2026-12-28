@@ -1,0 +1,20 @@
+[project]
+name = "ansible-collection-base"
+version = "0" # see galaxy.yml
+requires-python = ">=3.13"
+dependencies = [
+  "filelock",
+  "gitpython",
+  "python-gnupg",
+  "pyyaml",
+]
+
+[dependency-groups]
+dev = [
+  "ansible==15.*",
+  "ansible-lint",
+  "pytest",
+]
+
+[tool.uv]
+package = false
