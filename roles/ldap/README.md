@@ -46,6 +46,12 @@ to set the ACLs in the container (which needs root there).
 - `ldap_additional_indices`: Can be used to declare additional indices on the `mdb`
   database, like `uid eq` (maintains an equality index on the `uid` attribute).
 
+- `ldap_management_container_enabled`: Also deploys
+  [phpLDAPadmin](https://github.com/leenooks/phpLDAPadmin), which listens on port 8080
+  in the container. Configure it with `ldap_management_container_env`, at least
+  `LDAP_HOST`, `LDAP_USERNAME` and `LDAP_PASSWORD`. Without an `APP_KEY`, the
+  container generates a new one whenever it is recreated.
+
 See the [test playbook](tests/test.yml) for an example of how to use the role.
 
 You can use `sudo ANSIBLE_ROLES_PATH="$(pwd)/roles" ansible-playbook -i roles/ldap/tests/inventory roles/ldap/tests/test.yml`
