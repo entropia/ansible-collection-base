@@ -31,7 +31,7 @@ options in an array.
 For more variables see [`defaults/main.yml`](defaults/main.yml) file.
 
 ## Dependencies
-- `sivel.toiletwater` ansible collection for ini templating
+- `community.general` ansible collection for ini templating
 - Docker and python docker bindings (usually `python3-docker` or `pip3 install docker`) on the target host
 
 ## Example Playbook
