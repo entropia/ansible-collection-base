@@ -54,7 +54,7 @@ class TestGPGSecretstore:
         set_module_args(
             {
                 "password_slug": "secret/exists",
-                "password_store_path": "/home/jadyn/famedly/git/environments/local/secret_storage/",
+                "password_store_path": "/path/to/secret-store/",
                 "state": "present",
             }
         )
@@ -75,7 +75,7 @@ class TestGPGSecretstore:
         set_module_args(
             {
                 "password_slug": "secret/not-present",
-                "password_store_path": "/home/jadyn/famedly/git/environments/local/secret_storage/",
+                "password_store_path": "/path/to/secret-store/",
                 "state": "present",
             }
         )
@@ -93,7 +93,7 @@ class TestGPGSecretstore:
         set_module_args(
             {
                 "password_slug": "secret/recipient-missmatch",
-                "password_store_path": "/home/jadyn/famedly/git/environments/local/secret_storage/",
+                "password_store_path": "/path/to/secret-store/",
                 "state": "present",
             }
         )
@@ -112,7 +112,7 @@ class TestGPGSecretstore:
         set_module_args(
             {
                 "password_slug": "secret/delete",
-                "password_store_path": "/home/jadyn/famedly/git/environments/local/secret_storage/",
+                "password_store_path": "/path/to/secret-store/",
                 "state": "absent",
             }
         )
@@ -131,7 +131,7 @@ class TestGPGSecretstore:
         self.patchSecretstore(monkeypatch, MockSecretStore)
         set_module_args(
             {
-                "password_store_path": "/home/jadyn/famedly/git/environments/local/secret_storage/",
+                "password_store_path": "/path/to/secret-store/",
                 "secret_length": 32,
                 "secrets": [
                     {"password_slug": "secret/exists"},
@@ -165,7 +165,7 @@ class TestGPGSecretstore:
         self.patchSecretstore(monkeypatch, MockSecretStore)
         set_module_args(
             {
-                "password_store_path": "/home/jadyn/famedly/git/environments/local/secret_storage/",
+                "password_store_path": "/path/to/secret-store/",
                 "secrets": [
                     {"password_slug": "secret/exists", "skip_missing": True},
                     {"password_slug": "secret/not-present", "skip_missing": True},
@@ -185,7 +185,7 @@ class TestGPGSecretstore:
         self.patchSecretstore(monkeypatch, MockSecretStore)
         set_module_args(
             {
-                "password_store_path": "/home/jadyn/famedly/git/environments/local/secret_storage/",
+                "password_store_path": "/path/to/secret-store/",
                 "secrets": [
                     {"password_slug": "secret/not-present", "secret_type": "user_supplied"},
                     {"password_slug": "secret/exists"},
