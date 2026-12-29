@@ -7,6 +7,7 @@ import pytest
 import yaml
 from _pytest.monkeypatch import MonkeyPatch
 
+from ansible.module_utils.secrets import mask_secrets
 from ansible_collections.entropia.base.plugins.modules import gpg_secretstore
 from ansible_collections.entropia.base.tests.unit.mock_filelock import MockFileLock
 from ansible_collections.entropia.base.tests.unit.mock_secretstore import MockSecretStore
@@ -126,6 +127,38 @@ class TestGPGSecretstore:
             ansible_result["diff"]["before"] == "recipient1\nrecipient2\nrecipient3\n"
         )
         assert ansible_result["diff"]["after"] == "\n"
+
+    def test_secrets_are_masked(self, monkeypatch):
+        self.patchSecretstore(monkeypatch, MockSecretStore)
+        set_module_args(
+            {
+                "password_slug": "secret/not-present",
+                "secret_type": "user_supplied",
+                "data_type": "json",
+                "user_supplied_secret": '{"id": 7, "keys": ["first-key", {"b": "second-key"}]}',
+            }
+        )
+        with pytest.raises(AnsibleExitJson):
+            gpg_secretstore.main()
+
+        assert mask_secrets("first-key second-key 7") == "$REDACTED$ $REDACTED$ 7"
+
+    def test_multiline_secrets_are_masked_by_line(self, monkeypatch):
+        self.patchSecretstore(monkeypatch, MockSecretStore)
+        set_module_args(
+            {
+                "password_slug": "secret/not-present",
+                "secret_type": "user_supplied",
+                "user_supplied_secret": "{\nfirst-line-of-the-key\nsecond-line-of-the-key\n}",
+            }
+        )
+        with pytest.raises(AnsibleExitJson):
+            gpg_secretstore.main()
+
+        assert (
+            mask_secrets("{\n  first-line-of-the-key\n\n  second-line-of-the-key\n}")
+            == "{\n  $REDACTED$\n\n  $REDACTED$\n}"
+        )
 
     def test_batch(self, monkeypatch):
         self.patchSecretstore(monkeypatch, MockSecretStore)

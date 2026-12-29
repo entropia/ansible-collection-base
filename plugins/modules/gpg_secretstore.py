@@ -268,6 +268,7 @@ import hashlib
 from pathlib import Path
 
 from ansible.module_utils.basic import AnsibleModule, missing_required_lib
+from ansible.module_utils.secrets import register_secret
 from ansible_collections.entropia.base.plugins.module_utils.gpg_utils import (
     SecretStore,
     RecipientsMismatchError,
@@ -536,6 +537,8 @@ def _process_secret(module, store, params):
         result["changed"] = False
         result["failed"] = True
 
+    _register_secrets(result.get("secret"))
+
     if result["message"]:
         module.log(result["message"])
 
@@ -543,6 +546,21 @@ def _process_secret(module, store, params):
     result["diff"]["after"] = "\n".join(result["diff"]["after"]) + "\n"
 
     return result
+
+
+def _register_secrets(data):
+    """Have Ansible mask every string in the secret, including in later tasks"""
+    if isinstance(data, str):
+        register_secret(data)
+        # YAML re-wraps multi-line secrets. Short lines like "}" would mask too much.
+        for line in data.splitlines():
+            if len(line) >= 16:
+                register_secret(line)
+    elif isinstance(data, dict):
+        _register_secrets(list(data.values()))
+    elif isinstance(data, list):
+        for value in data:
+            _register_secrets(value)
 
 
 def _ensure_secret(module, store, params, result):
