@@ -173,7 +173,8 @@ class SecretStore:
                     raise GPGException(
                         f"Can not find primary key in keyring for encryption subkey {recipient_subkey}"
                     )
-            return recipients
+            # A key can have several encryption subkeys
+            return list(dict.fromkeys(recipients))
         except FileNotFoundError:
             raise FileNotFoundError
 
