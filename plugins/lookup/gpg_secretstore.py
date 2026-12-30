@@ -33,8 +33,14 @@ options:
         - json
         - plain
   password_store_path:
-    description: Where to look for the password store
-    default: '~/.password-store'
+    description: >-
+      Where to look for the password store. Defaults to `~/.password-store/`, or
+      to a directory named after `password_store_url` in the user's data
+      directory if that is set.
+  password_store_url:
+    description: >-
+      Git URL of the password store. If set, the store is cloned if it doesn't
+      exist and updated on every lookup.
 """
 EXAMPLES = r"""
 # Debug is used for examples, BAD IDEA to show passwords on screen
@@ -73,9 +79,15 @@ from ansible.plugins.lookup import LookupBase
 from ansible.module_utils.six import raise_from
 from ansible.module_utils.basic import missing_required_lib
 from ansible.errors import AnsibleError
+from ansible.utils.display import Display
 from ansible_collections.entropia.base.plugins.module_utils.gpg_utils import (
     SecretStore,
     check_secretstore_import_errors,
+)
+from ansible_collections.entropia.base.plugins.module_utils.store_repo import (
+    StoreRepo,
+    StoreRepoError,
+    check_store_repo_import_errors,
 )
 
 
@@ -83,7 +95,11 @@ class LookupModule(LookupBase):
     def run(self, terms: dict, variables, **kwargs):
         errors = []
         traceback = []
-        for lib, exception in check_secretstore_import_errors().items():
+        url = kwargs.get("password_store_url")
+        error_map = check_secretstore_import_errors()
+        if url:
+            error_map |= check_store_repo_import_errors()
+        for lib, exception in error_map.items():
             errors.append(missing_required_lib(lib))
             traceback.append(exception)
         if errors:
@@ -93,10 +109,21 @@ class LookupModule(LookupBase):
             )
 
         data_type = kwargs.get("data_type", "plain")
-        password_store_path = kwargs.get("password_store_path", "~/.password-store/")
+        password_store_path = kwargs.get("password_store_path")
         check_recipients = kwargs.get("check_recipients", True)
 
-        password_store = SecretStore(password_store_path=password_store_path)
+        if url:
+            try:
+                repo = StoreRepo(url, password_store_path)
+            except StoreRepoError as e:
+                raise AnsibleError(str(e))
+            password_store_path = repo.path
+            if repo.fetch_error:
+                Display().warning(f"Using an outdated secret store: {repo.fetch_error}")
+
+        password_store = SecretStore(
+            password_store_path=password_store_path or "~/.password-store/"
+        )
         result = password_store.get(
             terms[0], data_type, check_recipients=check_recipients
         )
