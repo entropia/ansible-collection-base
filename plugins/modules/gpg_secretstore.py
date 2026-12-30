@@ -26,6 +26,7 @@ requirements:
     - GitPython >= 3.1.24
     - PyYAML >= 6.0
     - filelock >= 3.0.12
+    - platformdirs (when using `password_store_url`)
     - python >= 3.7
     - python-gnupg >= 0.4.8
 short_description: Save and retrieve secrets from pass compatible files
@@ -35,9 +36,21 @@ description: >-
     parsed as such and will return complex data
 options:
     password_store_path:
-        description: The path in which the password database is stored
+        description: >-
+            The path in which the password database is stored. Defaults to
+            `~/.password-store/`, or to a directory named after
+            `password_store_url` in the user's data directory if that is set.
         type: str
-        default: ~/.password-store/
+    password_store_url:
+        description:
+            - >-
+                Git URL of the password store. If set, the store is cloned if
+                it doesn't exist and updated before it's used, also in check
+                mode. Changes are pushed.
+            - >-
+                If the store can't be fetched, secrets can still be read, but
+                not changed. Changes which can't be pushed are dropped.
+        type: str
     file_extension:
         description: File extension for the encrypted files
         type: str
@@ -181,6 +194,12 @@ EXAMPLES = r"""
     password_slug: 'example/secret'
   delegate_to: localhost
 
+- name: Generate password in a shared store, if not exists
+  gpg_secretstore:
+    password_store_url: 'git@example.com:example/secrets.git'
+    password_slug: 'example/secret'
+  delegate_to: localhost
+
 - name: Generate password, everytime
   gpg_secretstore:
     password_slug: 'example/overwrite'
@@ -274,6 +293,11 @@ from ansible_collections.entropia.base.plugins.module_utils.gpg_utils import (
     RecipientsMismatchError,
     GPGException,
     check_secretstore_import_errors,
+)
+from ansible_collections.entropia.base.plugins.module_utils.store_repo import (
+    StoreRepo,
+    StoreRepoError,
+    check_store_repo_import_errors,
 )
 
 try:
@@ -414,9 +438,8 @@ def main():
     module = AnsibleModule(
         argument_spec=dict(
             # General arguments
-            password_store_path=dict(
-                required=False, type="str", default="~/.password-store/", no_log=False
-            ),
+            password_store_path=dict(required=False, type="str", no_log=False),
+            password_store_url=dict(required=False, type="str", no_log=False),
             file_extension=dict(required=False, type="str", default=".gpg"),
             keyring=dict(
                 required=False, type="str", default="pubring.kbx", no_log=False
@@ -447,7 +470,10 @@ def main():
     if os.geteuid() == 0:
         warnings.append("Running as root, ensure GPG keyring is present for root user")
 
+    url = module.params["password_store_url"]
     error_map = check_secretstore_import_errors() | check_module_import_errors()
+    if url:
+        error_map |= check_store_repo_import_errors()
     for lib, exception in error_map.items():
         warnings.append(f"Missing python library: {lib}")
         errors.append(missing_required_lib(lib))
@@ -460,6 +486,18 @@ def main():
             msg=",\n".join(warnings),
         )
 
+    repo = None
+    if url:
+        try:
+            repo = StoreRepo(url, module.params["password_store_path"])
+        except StoreRepoError as e:
+            module.fail_json(msg=str(e))
+        module.params["password_store_path"] = str(repo.path)
+        if repo.fetch_error:
+            warnings.append(f"Using an outdated secret store: {repo.fetch_error}")
+    elif module.params["password_store_path"] is None:
+        module.params["password_store_path"] = "~/.password-store/"
+
     store = SecretStore(
         password_store_path=module.params["password_store_path"],
         file_extension=module.params["file_extension"],
@@ -468,7 +506,8 @@ def main():
     )
 
     if module.params["secrets"] is None:
-        result = _process_secret(module, store, module.params)
+        result = _process_secret(module, store, module.params, repo)
+        _push(module, repo)
         result["warning"] = warnings + result["warning"]
         for warn_msg in result["warning"]:
             module.warn(warn_msg)
@@ -484,10 +523,11 @@ def main():
             for name in SECRET_OPTIONS
         }
         params["password_slug"] = secret["password_slug"]
-        result = _process_secret(module, store, params)
+        result = _process_secret(module, store, params, repo)
         for warn_msg in result["warning"]:
             module.warn(f"{params['password_slug']}: {warn_msg}")
         results.append(result)
+    _push(module, repo)
 
     for warn_msg in warnings:
         module.warn(warn_msg)
@@ -511,7 +551,15 @@ def main():
     module.exit_json(**batch_result)
 
 
-def _process_secret(module, store, params):
+def _push(module, repo):
+    if repo:
+        try:
+            repo.push()
+        except StoreRepoError as e:
+            module.fail_json(msg=str(e))
+
+
+def _process_secret(module, store, params, repo=None):
     """Ensure the state of a single secret and return its result"""
     password_slug = params["password_slug"]
     result = dict(
@@ -531,8 +579,8 @@ def _process_secret(module, store, params):
     )
 
     try:
-        _ensure_secret(module, store, params, result)
-    except UserSuppliedSecretMissingError as e:
+        _ensure_secret(module, store, params, result, repo)
+    except (UserSuppliedSecretMissingError, StoreRepoError) as e:
         result["msg"] = str(e)
         result["changed"] = False
         result["failed"] = True
@@ -563,7 +611,7 @@ def _register_secrets(data):
             _register_secrets(value)
 
 
-def _ensure_secret(module, store, params, result):
+def _ensure_secret(module, store, params, result, repo=None):
     secretGenerator = SecretGenerator(
         secret_type=params["secret_type"],
         data_type=params["data_type"],
@@ -616,20 +664,29 @@ def _ensure_secret(module, store, params, result):
                     result["changed"] = True
 
             except RecipientsMismatchError:
-                result["warning"].append("Secret-Recipient-Mismatch! Re-encrypting.")
                 result["secret"] = store.get(
                     slug=password_slug, data_type=data_type, check_recipients=False
                 )
                 result["diff"]["before"] = store.get_recipients_from_encrypted_file(
                     slug=password_slug
                 )
-                result["diff"]["after"] = store.get_recipients(slug=password_slug)
-                result["action"] = "update"
-                result["changed"] = True
+                if repo and repo.fetch_error:
+                    result["warning"].append("Secret-Recipient-Mismatch!")
+                    result["diff"]["after"] = result["diff"]["before"]
+                else:
+                    result["warning"].append(
+                        "Secret-Recipient-Mismatch! Re-encrypting."
+                    )
+                    result["diff"]["after"] = store.get_recipients(slug=password_slug)
+                    result["action"] = "update"
+                    result["changed"] = True
 
             except GPGException as e:
                 result["msg"] = "GPG Exception: " + str(e)
                 result["failed"] = True
+
+            if result["changed"] and repo:
+                repo.ensure_current()
 
             if params["secret_fact"] and "secret" in result:
                 result["ansible_facts"][params["secret_fact"]] = result["secret"]
@@ -651,6 +708,8 @@ def _ensure_secret(module, store, params, result):
                 result["diff"]["before"] = store.get_recipients_from_encrypted_file(
                     slug=password_slug
                 )
+                if repo:
+                    repo.ensure_current()
                 if module.check_mode:
                     store.get(slug=password_slug, data_type=data_type)
                 else:
